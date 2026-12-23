@@ -41,6 +41,37 @@ jobs:
 
       - name: Extract project
         run: unzip -q GameControlPro-source.zip -d source
+        
+      - name: Fix Java and Kotlin compatibility
+        working-directory: source/GameControlPro
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+
+          marker = "    defaultConfig {"
+
+          fix = """    compileOptions {
+              sourceCompatibility = JavaVersion.VERSION_17
+              targetCompatibility = JavaVersion.VERSION_17
+          }
+
+          kotlinOptions {
+              jvmTarget = "17"
+          }
+
+          """
+
+          if marker not in s:
+              raise SystemExit("Cannot find android defaultConfig block")
+
+          s = s.replace(marker, fix + marker, 1)
+          p.write_text(s)
+          print("Java/Kotlin targets set to 17")
+          PY
+
 
       - name: Build APK
         working-directory: source/GameControlPro

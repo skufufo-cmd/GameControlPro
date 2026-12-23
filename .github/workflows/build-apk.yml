@@ -1,5 +1,10 @@
 
 name: Build Game Control Pro APK
+      - name: Show DeviceCatalog source
+        working-directory: source/GameControlPro
+        run: |
+          find app/src/main -name "DeviceCatalog.kt" -print
+          cat app/src/main/java/com/gamecontrolpro/devices/DeviceCatalog.kt
 
 on:
   push:

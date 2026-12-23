@@ -40,7 +40,45 @@ jobs:
 
       - name: Extract project
         run: unzip -q GameControlPro-source.zip -d source
+        
           
+      - name: Fix DeviceCatalog
+        working-directory: source/GameControlPro
+        run: |
+          mkdir -p app/src/main/java/com/gamecontrolpro/devices
+          cat > app/src/main/java/com/gamecontrolpro/devices/DeviceCatalog.kt <<'EOF'
+          package com.gamecontrolpro.devices
+
+          import android.view.InputDevice
+
+          object DeviceCatalog {
+
+              fun describe(): List<String> {
+                  return InputDevice.getDeviceIds()
+                      .toList()
+                      .mapNotNull { id: Int ->
+                          val device = InputDevice.getDevice(id)
+                              ?: return@mapNotNull null
+
+                          val kinds = mutableListOf<String>()
+
+                          if (device.supportsSource(InputDevice.SOURCE_MOUSE))
+                              kinds.add("Мышь")
+
+                          if (device.supportsSource(InputDevice.SOURCE_KEYBOARD))
+                              kinds.add("Клавиатура")
+
+                          if (device.supportsSource(InputDevice.SOURCE_GAMEPAD))
+                              kinds.add("Геймпад")
+
+                          if (kinds.isEmpty()) return@mapNotNull null
+
+                          "${device.name} — ${kinds.joinToString()} (ID ${device.id})"
+                      }
+              }
+          }
+          EOF
+
       - name: Show DeviceCatalog source
         working-directory: source/GameControlPro
         run: |
